@@ -421,7 +421,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
     drpc: drpcConfig,
     ...listenConfig(syncNodePort),
     space: { gcTTL: 60, syncPeriod: 600 },
-    storage: { path: '/storage', anyStorePath: '/anyStorage' },
+    storage: {
+      path: '/storage',
+      anyStorePath: '/anyStorage',
+      anyStoreSynchronous: 'normal',
+    },
     nodeSync: { periodicSyncHours: 2, syncOnStart: true },
     // Resharding's drain path is gated on a shared archive bucket, and this
     // package runs a single tree node, so both stay off.
