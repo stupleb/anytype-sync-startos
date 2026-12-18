@@ -64,8 +64,7 @@ export const manifest = setupManifest({
       },
       arch: ['x86_64', 'aarch64'],
     },
-    // Ships `anyconf`, which mints the network identity and per-node keys at
-    // install, and `any-sync-netcheck`, used as a health probe.
+    // Ships `anyconf`, which mints the network identity and per-node keys at install.
     'any-sync-tools': {
       source: {
         dockerTag: `ghcr.io/anyproto/any-sync-tools:${TOOLS_VERSION}`,

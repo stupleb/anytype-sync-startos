@@ -24,6 +24,9 @@ export default {
     19: 'Eliminando datos antiguos de MinIO',
     20: 'El espacio se libera en segundo plano. Esta acción desaparece cuando termina.',
     21: 'Tus archivos se copiaron de MinIO a Garage durante la actualización. Cuando se abran en Anytype, elimina la copia antigua para liberar su espacio.',
+    22: 'Acceso público',
+    23: 'Ninguna interfaz de sincronización tiene una dirección pública activada',
+    24: 'Cualquiera que pueda llegar a este servidor puede crear una cuenta y guardar datos en él. Para reservarlo a tus dispositivos, desactiva la dirección Público en las cuatro interfaces de sincronización y conéctate a través de una VPN.',
   },
   de_DE: {
     0: 'Anytype-Sync-Server wird gestartet',
@@ -48,6 +51,9 @@ export default {
     19: 'Alte MinIO-Daten werden gelöscht',
     20: 'Der Platz wird im Hintergrund freigegeben. Diese Aktion verschwindet, sobald sie fertig ist.',
     21: 'Deine Dateien wurden während des Updates von MinIO nach Garage kopiert. Sobald sie sich in Anytype öffnen lassen, lösche die alte Kopie, um ihren Platz freizugeben.',
+    22: 'Öffentlicher Zugriff',
+    23: 'Keine Sync-Schnittstelle hat eine öffentliche Adresse aktiviert',
+    24: 'Jeder, der diesen Server erreichen kann, kann darauf ein Konto anlegen und Daten speichern. Um ihn auf deine eigenen Geräte zu beschränken, schalte die Adresse „Öffentlich“ auf den vier Sync-Schnittstellen aus und verbinde dich über ein VPN.',
   },
   pl_PL: {
     0: 'Uruchamianie serwera synchronizacji Anytype',
@@ -72,6 +78,9 @@ export default {
     19: 'Usuwanie starych danych MinIO',
     20: 'Miejsce jest zwalniane w tle. Ta akcja zniknie po zakończeniu.',
     21: 'Twoje pliki zostały skopiowane z MinIO do Garage podczas aktualizacji. Gdy otworzą się w Anytype, usuń starą kopię, aby zwolnić zajmowane przez nią miejsce.',
+    22: 'Dostęp publiczny',
+    23: 'Żaden interfejs synchronizacji nie ma włączonego adresu publicznego',
+    24: 'Każdy, kto może połączyć się z tym serwerem, może założyć na nim konto i przechowywać dane. Aby ograniczyć go do własnych urządzeń, wyłącz adres Publiczny na czterech interfejsach synchronizacji i łącz się przez VPN.',
   },
   fr_FR: {
     0: 'Démarrage du serveur de synchronisation Anytype',
@@ -96,5 +105,8 @@ export default {
     19: 'Suppression des anciennes données MinIO',
     20: 'L’espace est libéré en arrière-plan. Cette action disparaît une fois terminée.',
     21: 'Vos fichiers ont été copiés de MinIO vers Garage pendant la mise à jour. Une fois qu’ils s’ouvrent dans Anytype, supprimez l’ancienne copie pour libérer son espace.',
+    22: 'Accès public',
+    23: 'Aucune interface de synchronisation n’a d’adresse publique activée',
+    24: 'Toute personne qui peut joindre ce serveur peut y créer un compte et y stocker des données. Pour le réserver à vos appareils, désactivez l’adresse Public sur les quatre interfaces de synchronisation et connectez-vous via un VPN.',
   },
 } satisfies Record<string, LangDict>
