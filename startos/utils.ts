@@ -90,7 +90,7 @@ export const NETWORK_SIGNING_KEY_INDICES = [1, 3]
 export type DaemonAddresses = Record<string, string[]>
 
 // `port` is the one StartOS assigned, which is not the bound port when that was already taken.
-export type BoundHost = { hostname: string; port: number }
+export type BoundHost = { hostname: string; port: number; public: boolean }
 
 /**
  * Build the advertised address list for one daemon.
@@ -137,7 +137,9 @@ export async function readBindingHostnames(
         host?.bindings[port]?.interfaces[interfaceId]?.addressInfo?.nonLocal
           .hostnames ?? []
       ).flatMap((h) =>
-        h.port === null ? [] : [{ hostname: h.hostname, port: h.port }],
+        h.port === null
+          ? []
+          : [{ hostname: h.hostname, port: h.port, public: h.public }],
       ),
     )
     .const()

@@ -10,7 +10,7 @@ The server exposes four connection points that your devices use — coordinator,
 
 ## Getting set up
 
-1. Wait for every health check to go green. First start takes a few minutes: the server generates its network identity and initialises its databases.
+1. Wait for the health checks to go green. First start takes a few minutes: the server generates its network identity and initialises its databases. **Public Access** stays red while a Public address is on, as a warning; the server still works.
 2. Open the **Network Configuration** interface and download `client.yml`. Save it onto the device you want to connect.
 3. **Save your Anytype login key before going any further.** Anytype cannot recover it, and the next step signs you out.
 4. In Anytype, open settings from the sidebar and scroll to the bottom for **Log out**. It only appears on your account's settings — if you opened settings from inside a space you are looking at that space's settings and there is no Log out there.
@@ -22,17 +22,19 @@ Repeat on each device. Desktop, iOS and Android all support self-hosted networks
 
 ## Reaching your server
 
-Your devices must be able to reach the four sync connection points. On the same network that works out of the box. From outside, you need either a VPN back to your server or forwarded ports on your router.
+Your devices must be able to reach the four sync connection points. On the same network that works out of the box. From outside, use a VPN back to your server, such as StartTunnel or WireGuard.
 
-If you forward ports, turn on the **Public** address on each of the four sync interfaces: Coordinator, Sync Node, File Node and Consensus Node. Public addresses start off, and your devices are only told about the ones that are on. Forward the port each interface shows for it.
+**This server has no login of its own.** Anyone who can reach the four connection points can create an Anytype account on it and store data there. They cannot read your channels and you cannot read theirs, but they use your disk and your bandwidth. A VPN keeps it to your own devices. Forwarded ports open it to the whole internet, and the **Public Access** status turns red while a Public address is on.
+
+If you forward ports anyway, turn on the **Public** address on each of the four sync interfaces: Coordinator, Sync Node, File Node and Consensus Node. Public IP addresses start off, and your devices are only told about the ones that are on. Forward the port each interface shows for it.
 
 **Tor will not work for this.** The Anytype apps cannot connect through Tor, so an onion address is not an option no matter how it is configured.
 
 ### Adding a domain
 
-Add the domain once, with **Add Domain** on any one of the four sync interfaces. StartOS applies it to all four and turns it on for each.
+Add the domain once, with **Add Domain** on any one of the four sync interfaces. StartOS applies it to all four and turns it on for each. Choose **Private Domain** if your devices reach the server on your network or over a VPN: a **Public Domain** counts as a Public address, so **Public Access** turns red.
 
-Keep every address on for all four interfaces or for none. Your devices talk to all four connection points directly, so an address that is off on one of them leaves a client half working, for example syncing text but silently failing on images when it is off on File Node, with every health check still green.
+Keep every address on for all four interfaces or for none. Your devices talk to all four connection points directly, so an address that is off on one of them leaves a client half working, for example syncing text but silently failing on images when it is off on File Node, with the connection checks still green.
 
 Once the domain is on, nothing else is needed:
 
@@ -43,7 +45,7 @@ The exception is a device that cannot reach your server on any address it alread
 
 So the order matters: add the new address, let every device come online once while the old one still works, and only then remove anything.
 
-A domain gives your server a name — it does not by itself make it reachable from outside your network. The four ports still need to reach your server, via forwarded ports on your router or a VPN.
+A domain gives your server a name — it does not by itself make it reachable from outside your network. The four ports still need to reach your server, through a VPN or forwarded ports on your router.
 
 ## Moving content from Anytype's network
 
@@ -79,4 +81,4 @@ The action returns straight away and deletes in the background; it disappears fr
 
 - **A self-hosted network is a separate identity, and you must create a _new_ vault on it.** Your existing anytype.io vault belongs to Anytype's network and cannot be recovered onto yours. Entering its login key after switching to Self-hosted does not fail with an error — the app sits on "Welcome back" with a spinner indefinitely, because it is looking for an account that does not exist on your server. Create a new vault instead, and move your content across as described under **Moving content from Anytype's network**.
 - **Raspberry Pi 4 and older boards cannot run this.** MongoDB needs a newer processor than they have. A Pi 5 or any x86 server is fine.
-- **Push notifications still go through Anytype's servers.** Your phone contacts Anytype's push service regardless of this server, and there is no setting in the app that repoints it — only an environment variable on the client. The notification controls you *do* get in a space's settings decide whether you are notified, not who delivers it. Self-hosting does not remove this.
+- **Push notifications still go through Anytype's servers.** Your phone contacts Anytype's push service regardless of this server, and there is no setting in the app that repoints it — only an environment variable on the client. The notification controls you _do_ get in a space's settings decide whether you are notified, not who delivers it. Self-hosting does not remove this.

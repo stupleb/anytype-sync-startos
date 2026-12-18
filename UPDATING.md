@@ -86,6 +86,6 @@ MongoDB, Redis, Garage and Caddy are pinned separately in the same file. None of
 
 Compiling proves nothing here. After bumping, install the package and confirm that:
 
-1. Every health check goes green.
+1. Every health check goes green, except Public Access while a Public address is on.
 2. `client.yml` still downloads from the Network Configuration interface, and its `networkId` is **unchanged** from before the bump — a changed network ID means the identity was regenerated and every paired client is orphaned.
 3. An already-paired client still syncs without re-importing its config.

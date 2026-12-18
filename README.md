@@ -9,7 +9,7 @@
 > upstream documentation is accurate and fully applicable — see the
 > Documentation section of `instructions.md` for links.
 
-Runs a complete, self-contained [any-sync](https://github.com/anyproto/any-sync) network — the sync, backup and collaboration backend for the Anytype apps. Anytype itself is local-first: the desktop and mobile clients hold a full copy of the user's data and work offline. This package is what they sync *through*.
+Runs a complete, self-contained [any-sync](https://github.com/anyproto/any-sync) network — the sync, backup and collaboration backend for the Anytype apps. Anytype itself is local-first: the desktop and mobile clients hold a full copy of the user's data and work offline. This package is what they sync _through_.
 
 There is no application UI here. The package's only web interface exists to hand the user the network configuration file their client needs.
 
@@ -36,25 +36,25 @@ There is no application UI here. The package's only web interface exists to hand
 
 Eleven upstream images, all unmodified, all `x86_64` and `aarch64`. There is no custom Dockerfile. The four any-sync daemons run their image's default entrypoint and read configuration files the package generates on the `config` volume; MongoDB and Redis are configured by command-line flags, and Garage by a generated `garage.toml` plus environment variables.
 
-| Subcontainer      | Image                             | Role                                                   |
-| ----------------- | --------------------------------- | ------------------------------------------------------ |
-| `coordinator-sub` | `ghcr.io/anyproto/any-sync-coordinator` | Space registry, membership, ACL; serves the node list |
-| `sync-node-sub`   | `ghcr.io/anyproto/any-sync-node`  | Document sync — the encrypted CRDT trees                |
-| `filenode-sub`    | `ghcr.io/anyproto/any-sync-filenode` | Blob storage for images and attachments              |
-| `consensus-sub`   | `ghcr.io/anyproto/any-sync-consensusnode` | Orders ACL records                              |
-| `mongo-sub`       | `mongo`                           | Coordinator and consensus state                         |
-| `redis-sub`       | `redis/redis-stack-server`        | Filenode blob index                                     |
-| `garage-sub`      | `dxflrs/garage`                   | S3 backend for the filenode                             |
-| `tools-sub`       | `ghcr.io/anyproto/any-sync-tools` | Runs `anyconf` to mint the network identity             |
-| `caddy-sub`       | `caddy`                           | Serves `client.yml` over the config interface           |
-| `minio-migrate-sub` | `pgsty/minio`                   | Update only: serves the MinIO data of an older install  |
-| `rclone-sub`      | `rclone/rclone`                   | Update only: copies that data into Garage               |
+| Subcontainer        | Image                                     | Role                                                   |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| `coordinator-sub`   | `ghcr.io/anyproto/any-sync-coordinator`   | Space registry, membership, ACL; serves the node list  |
+| `sync-node-sub`     | `ghcr.io/anyproto/any-sync-node`          | Document sync — the encrypted CRDT trees               |
+| `filenode-sub`      | `ghcr.io/anyproto/any-sync-filenode`      | Blob storage for images and attachments                |
+| `consensus-sub`     | `ghcr.io/anyproto/any-sync-consensusnode` | Orders ACL records                                     |
+| `mongo-sub`         | `mongo`                                   | Coordinator and consensus state                        |
+| `redis-sub`         | `redis/redis-stack-server`                | Filenode blob index                                    |
+| `garage-sub`        | `dxflrs/garage`                           | S3 backend for the filenode                            |
+| `tools-sub`         | `ghcr.io/anyproto/any-sync-tools`         | Runs `anyconf` to mint the network identity            |
+| `caddy-sub`         | `caddy`                                   | Serves `client.yml` over the config interface          |
+| `minio-migrate-sub` | `pgsty/minio`                             | Update only: serves the MinIO data of an older install |
+| `rclone-sub`        | `rclone/rclone`                           | Update only: copies that data into Garage              |
 
 Attach with `start-cli package attach anytype-sync -n <subcontainer-name>`. The two update-only subcontainers, and a second Garage named `garage-migrate-sub`, exist only while the copy described under Installation and First-Run Flow is running.
 
 **Garage's image has no shell.** `/garage` is the only binary in it, and an attached command does not inherit the daemon's environment, so pass the config and the RPC secret as flags: `start-cli package attach anytype-sync -n garage-sub -- /garage -c /etc/garage/garage.toml --rpc-secret <secret> bucket info anytype` reports the bucket's object count and size. The secret is the contents of `config/generated/.garageRpcSecret`, readable from `tools-sub` at `/config/generated/.garageRpcSecret`.
 
-**Upstream runs three sync nodes; this package runs one.** That count is not a protocol requirement — `ReplicationFactor` is a compile-time constant of 3, and the consistent-hash ring returns the replication factor *or the total member count, whichever is smaller*. anyproto's own network generator creates a single sync node on its default path; three appear only in its `--auto` mode. On a single-box deployment three nodes would triple the storage and the port count to replicate data onto the same disk. With no peer to resync from, the sync node writes its space stores with SQLite `synchronous` at `normal` (`storage.anyStoreSynchronous`), not upstream's default `off`, so a power cut can lose the last few commits but cannot corrupt them.
+**Upstream runs three sync nodes; this package runs one.** That count is not a protocol requirement — `ReplicationFactor` is a compile-time constant of 3, and the consistent-hash ring returns the replication factor _or the total member count, whichever is smaller_. anyproto's own network generator creates a single sync node on its default path; three appear only in its `--auto` mode. On a single-box deployment three nodes would triple the storage and the port count to replicate data onto the same disk. With no peer to resync from, the sync node writes its space stores with SQLite `synchronous` at `normal` (`storage.anyStoreSynchronous`), not upstream's default `off`, so a power cut can lose the last few commits but cannot corrupt them.
 
 **The node count cannot be raised after install.** The resharder's drain path is gated on a shared S3 archive bucket, which this package does not enable, so a ring change would not hand spaces off. Treat the topology as fixed.
 
@@ -62,14 +62,14 @@ Attach with `start-cli package attach anytype-sync -n <subcontainer-name>`. The 
 
 Six volumes. `config` is the one that matters: it holds the network's cryptographic identity.
 
-| Volume   | Mounted at                                             | Contents                                                     |
-| -------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| `config` | `/config` (tools), `/etc/any-sync-*` (each daemon), `/root/.aws` (filenode), `/etc/garage` (Garage), `/srv` (Caddy) | Network identity, per-daemon configs, `client.yml`           |
-| `db`     | `/data/db`                                             | MongoDB                                                      |
-| `cache`  | `/data`                                                | Redis append-only file                                       |
-| `objects` | `/var/lib/garage`                                     | Garage metadata and data — the actual file attachments       |
-| `blobs`  | `/data` (during the update only)                       | MinIO data left by an install that predates Garage; empty otherwise |
-| `sync`   | `/storage`, `/anyStorage`, `/networkStore`             | Document trees and each daemon's cached node config          |
+| Volume    | Mounted at                                                                                                          | Contents                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `config`  | `/config` (tools), `/etc/any-sync-*` (each daemon), `/root/.aws` (filenode), `/etc/garage` (Garage), `/srv` (Caddy) | Network identity, per-daemon configs, `client.yml`                  |
+| `db`      | `/data/db`                                                                                                          | MongoDB                                                             |
+| `cache`   | `/data`                                                                                                             | Redis append-only file                                              |
+| `objects` | `/var/lib/garage`                                                                                                   | Garage metadata and data — the actual file attachments              |
+| `blobs`   | `/data` (during the update only)                                                                                    | MinIO data left by an install that predates Garage; empty otherwise |
+| `sync`    | `/storage`, `/anyStorage`, `/networkStore`                                                                          | Document trees and each daemon's cached node config                 |
 
 Inside `config`:
 
@@ -93,13 +93,13 @@ None.
 
 Five interfaces. The four sync interfaces carry the any-sync protocol; the fifth is an ordinary web page.
 
-| Interface  | Type  | Bound port | Purpose                                  |
-| ---------- | ----- | ----- | --------------------------------------------- |
-| `coordinator` | p2p | 33010 | Space registry and node list                  |
-| `sync-node`   | p2p | 33011 | Document sync                                 |
-| `filenode`    | p2p | 33012 | Blobs                                         |
-| `consensus`   | p2p | 33013 | ACL ordering                                  |
-| `config`      | ui  | 8080  | Downloads `client.yml`                        |
+| Interface     | Type | Bound port | Purpose                      |
+| ------------- | ---- | ---------- | ---------------------------- |
+| `coordinator` | p2p  | 33010      | Space registry and node list |
+| `sync-node`   | p2p  | 33011      | Document sync                |
+| `filenode`    | p2p  | 33012      | Blobs                        |
+| `consensus`   | p2p  | 33013      | ACL ordering                 |
+| `config`      | ui   | 8080       | Downloads `client.yml`       |
 
 **The four sync interfaces are bound with `secure: { ssl: false }`, and that is required, not a shortcut.** any-sync authenticates with libp2p-TLS: the certificate is a self-signed carrier for the node's Ed25519 public key, and the client derives a peer ID from it and drops the connection if it does not match the peer ID in its network config. A StartOS-issued certificate would fail that check. No ACME, no certificate renewal, and no domain is required for the sync interfaces to work.
 
@@ -115,9 +115,9 @@ Upstream's default ports (TCP 1001–1006, UDP 1011–1016) are unusable on Star
 
 ### Address advertisement — the subtle part
 
-The addresses a client dials are *not* the addresses the daemons bind. Daemons bind `0.0.0.0` inside their containers; what clients dial comes from the node config, which the package builds from whatever hostnames StartOS currently offers for each binding.
+The addresses a client dials are _not_ the addresses the daemons bind. Daemons bind `0.0.0.0` inside their containers; what clients dial comes from the node config, which the package builds from whatever hostnames StartOS currently offers for each binding.
 
-**After first contact, the coordinator is authoritative.** The client refreshes its node list from the coordinator every 600 seconds and replaces its stored entries; only *coordinator* addresses are merged back from the client's local `client.yml`. So a changed address that reaches `client.yml` but not the coordinator's published topology leaves clients dialling a dead endpoint indefinitely.
+**After first contact, the coordinator is authoritative.** The client refreshes its node list from the coordinator every 600 seconds and replaces its stored entries; only _coordinator_ addresses are merged back from the client's local `client.yml`. So a changed address that reaches `client.yml` but not the coordinator's published topology leaves clients dialling a dead endpoint indefinitely.
 
 The package handles this by reading its addresses reactively — adding a domain or changing the LAN address re-runs `main`, which rewrites the configs and re-runs the `publish-topology` oneshot. If a client stops syncing after a network change, this is the first thing to check: confirm the addresses in `public/client.yml` match what the coordinator has in Mongo.
 
@@ -164,19 +164,20 @@ One optional task, which never blocks the service.
 
 ## Health Checks
 
-One per user-visible daemon; the datastores report internally with no display name.
+One per user-visible daemon, plus `public-access`; the datastores report internally with no display name.
 
-| Check                  | What it means                                                        |
-| ---------------------- | -------------------------------------------------------------------- |
-| `coordinator`          | Accepting connections on its port                                     |
-| `sync-node`            | Accepting connections on its port                                     |
-| `filenode`             | Accepting connections on its port                                     |
-| `consensusnode`        | Accepting connections on its port                                     |
-| `config-ui`            | Its web server is accepting connections on its port                   |
+| Check           | What it means                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `coordinator`   | Accepting connections on its port                                                        |
+| `sync-node`     | Accepting connections on its port                                                        |
+| `filenode`      | Accepting connections on its port                                                        |
+| `consensusnode` | Accepting connections on its port                                                        |
+| `config-ui`     | Its web server is accepting connections on its port                                      |
+| `public-access` | Fails while any sync interface has a public address on — see Limitations and Differences |
 
 The Redis check issues `BF.ADD`, not `PING`. The filenode probes the RedisBloom module at startup and aborts without it, so a plain `PING` would report a healthy Redis that cannot actually serve this package.
 
-These checks confirm a daemon is listening, not that a client can reach it. A green board with a client that will not sync almost always means an addressing problem — see the address advertisement note above.
+The connection checks confirm a daemon is listening, not that a client can reach it. Green connection checks with a client that will not sync almost always mean an addressing problem — see the address advertisement note above.
 
 ## Backups and Restore
 
@@ -194,9 +195,10 @@ Backups use rsync (`Backups.ofVolumes` delegates to `addSync`). rsync's `--timeo
 2. **No Tor.** Neither any-sync nor the Anytype client has any SOCKS or proxy support — the client's outbound dial is a bare Go `net.Dialer`, which ignores proxy environment variables. Publishing an onion address would produce something no client can dial. Reachability is LAN, VPN, or a forwarded port.
 3. **One sync node, fixed at install.** See Image and Container Runtime.
 4. **Redis cannot be swapped for Valkey.** The filenode requires the RedisBloom module.
-5. **A self-hosted network is a separate identity, and recovery onto it hangs silently.** An existing anytype.io vault cannot be recovered onto a self-hosted network — entering its login key leaves the client spinning on "Welcome back" indefinitely rather than erroring, and the server logs nothing because the client never contacts it. Users must create a new vault. Migration is per-Channel via the client's own Export Channel → **Any-Block** (Protobuf, with *Include files* enabled) and Import → **Any-Block**; Markdown export is lossy and does not round-trip. There is no whole-vault export in that format. Identity, Channel membership and anything tied to Anytype's network do not transfer.
+5. **A self-hosted network is a separate identity, and recovery onto it hangs silently.** An existing anytype.io vault cannot be recovered onto a self-hosted network — entering its login key leaves the client spinning on "Welcome back" indefinitely rather than erroring, and the server logs nothing because the client never contacts it. Users must create a new vault. Migration is per-Channel via the client's own Export Channel → **Any-Block** (Protobuf, with _Include files_ enabled) and Import → **Any-Block**; Markdown export is lossy and does not round-trip. There is no whole-vault export in that format. Identity, Channel membership and anything tied to Anytype's network do not transfer.
 6. **Clients still contact anytype.io for push notifications** unless `ANYTYPE_PUSH_PEERID` and `ANYTYPE_PUSH_ADDRESS` are overridden on the client process. There is no in-app setting for this — a space's "Message notifications" control governs whether the user is notified, not which server delivers it. Outbound from the user's device, and nothing this package can change.
-7. **`netcheck` is not used as a health probe.** Upstream's tool checks only coordinator addresses by default, so a green result would not say anything about the other three daemons.
+7. **No access control.** any-sync has no authentication: the coordinator signs a new space for any account, the handshake checks only the protocol version, and the coordinator hands its node list to any peer that connects. Anyone who reaches the four ports can create accounts and store up to the file node's `defaultLimit` (1 TiB) per account. anyproto's answer is a VPN or firewall (anyproto/any-sync-dockercompose#62). The `public-access` check reads each sync interface's hostnames and fails while StartOS marks any of them public: a public IP address, a public domain or an onion address.
+8. **`netcheck` is not used as a health probe.** Upstream's tool checks only coordinator addresses by default, so a green result would not say anything about the other three daemons.
 
 ---
 
@@ -257,4 +259,5 @@ health_checks:
   - filenode
   - consensusnode
   - config-ui
+  - public-access
 ```

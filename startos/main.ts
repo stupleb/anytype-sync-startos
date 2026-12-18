@@ -108,7 +108,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // Addresses are enabled per interface, and clients dial all four daemons
   // directly. So enabling a domain on the coordinator but not the file node
   // yields a client that finds the network, syncs documents, and then silently
-  // fails to fetch images — with every health check green, because each daemon
+  // fails to fetch images — with every connection check green, because each daemon
   // really is listening. Name the mismatch rather than let it be debugged from
   // symptoms.
   const hostSets = Object.entries({
@@ -118,6 +118,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
     consensusnode: consensusHosts,
   }).map(([daemon, hosts]) => [daemon, hosts.map((h) => h.hostname)] as const)
   const union = [...new Set(hostSets.flatMap(([, hosts]) => hosts))]
+  const publicAccess = [coordHosts, nodeHosts, fileHosts, consensusHosts]
+    .flat()
+    .some((h) => h.public)
   for (const [daemon, hosts] of hostSets) {
     const missing = union.filter((h) => !hosts.includes(h))
     if (missing.length) {
@@ -452,7 +455,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     },
     drpc: drpcConfig,
     ...listenConfig(filenodePort),
-    // 1 TiB per space, matching upstream's default.
+    // 1 TiB per account, matching upstream's default.
     defaultLimit: 1099511627776,
   })
 
@@ -682,6 +685,27 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         requires: ['redis', 'garage', 'coordinator'],
       })
+      // any-sync has no authentication: whoever reaches the coordinator can register spaces.
+      .addHealthCheck('public-access', {
+        ready: {
+          display: i18n('Public Access'),
+          trigger: sdk.trigger.onceTrigger,
+          gracePeriod: 0,
+          fn: () =>
+            publicAccess
+              ? {
+                  result: 'failure',
+                  message: i18n(
+                    'Anyone who can reach this server can create an account and store data on it. To keep it to your own devices, turn off the Public address on the four sync interfaces and connect through a VPN.',
+                  ),
+                }
+              : {
+                  result: 'success',
+                  message: i18n('No sync interface has a public address on'),
+                },
+        },
+        requires: [],
+      })
       .addDaemon('config-ui', {
         subcontainer: caddySub,
         exec: {
@@ -754,8 +778,12 @@ function renderConfigPage(networkId: string): string {
 network is a separate identity from an anytype.io account, so existing spaces
 need to be exported and re-imported.</p>
 
-<p>Your devices must be able to reach this server: on the same network, over a
-VPN, or through a forwarded port. The Anytype apps cannot connect over Tor.</p>
+<p>Your devices must be able to reach this server: on the same network, or over
+a VPN back to it. The Anytype apps cannot connect over Tor.</p>
+
+<p>This server has no login of its own: anyone who can reach it can create an
+account on it and store data there. Forwarded ports open it to the whole
+internet.</p>
 
 <p class="id">Network ID: ${networkId}</p>
 </body>

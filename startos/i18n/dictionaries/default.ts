@@ -28,6 +28,10 @@ const dict = {
   'The space is freed in the background. This action disappears when it is done.': 20,
   // init/taskDeleteOldMinioData.ts
   'Your files were copied from MinIO to Garage during the update. Once they open in Anytype, delete the old copy to free its space.': 21,
+  // main.ts
+  'Public Access': 22,
+  'No sync interface has a public address on': 23,
+  'Anyone who can reach this server can create an account and store data on it. To keep it to your own devices, turn off the Public address on the four sync interfaces and connect through a VPN.': 24,
 } as const
 
 /**
